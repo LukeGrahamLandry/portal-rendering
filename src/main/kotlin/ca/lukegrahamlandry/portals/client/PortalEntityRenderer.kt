@@ -1,8 +1,8 @@
 package ca.lukegrahamlandry.portals.client
 
 import ca.lukegrahamlandry.portals.client.ClientEvents.TEXTURE
-import ca.lukegrahamlandry.portals.common.ModMain
 import ca.lukegrahamlandry.portals.common.game.PortalEntity
+import ca.lukegrahamlandry.portals.java.ModMain
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import com.mojang.math.Matrix3f
@@ -20,7 +20,7 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.Entity
 
-class PortalEntityRenderer(ctx: Context): EntityRenderer<PortalEntity>(ctx) {
+class PortalEntityRenderer(ctx: Context) : EntityRenderer<PortalEntity>(ctx) {
 //    var STATE_SHARD = RenderStateShard.EmptyTextureStateShard(
 //        {
 //            // setup
@@ -43,6 +43,7 @@ class PortalEntityRenderer(ctx: Context): EntityRenderer<PortalEntity>(ctx) {
         pBuffer: MultiBufferSource,
         pPackedLight: Int
     ) {
+        super.render(pEntity, pEntityYaw, pPartialTick, pPoseStack, pBuffer, pPackedLight)
         ClientEvents.PORTALS[pEntity.uuid] = pEntity
 
         if (TEXTURE != null && !ClientEvents.DOING_PORTAL) {
@@ -50,7 +51,7 @@ class PortalEntityRenderer(ctx: Context): EntityRenderer<PortalEntity>(ctx) {
             val rl = ResourceLocation(ModMain.MOD_ID, "tempportaltexture")
             Minecraft.getInstance().textureManager.register(rl, TEXTURE!!)
             val pixelScale = 1F / 16F;
-            pPoseStack.scale(pixelScale, pixelScale, pixelScale) 
+            pPoseStack.scale(pixelScale, pixelScale, pixelScale)
             val rescale = 2.0F
             pPoseStack.scale(rescale, rescale, rescale)
             val vertexconsumer = pBuffer.getBuffer(RenderType.entitySolid(rl))
@@ -58,7 +59,6 @@ class PortalEntityRenderer(ctx: Context): EntityRenderer<PortalEntity>(ctx) {
             pPoseStack.popPose()
         }
     }
-
 
 
     // TODO: remove
@@ -137,5 +137,6 @@ class PortalEntityRenderer(ctx: Context): EntityRenderer<PortalEntity>(ctx) {
             .normal(p_115538_, p_115545_.toFloat(), p_115546_.toFloat(), p_115547_.toFloat()).endVertex()
     }
 
-    override fun getTextureLocation(self: PortalEntity): ResourceLocation = ResourceLocation("textures/entity/zombie/zombie.png")
+    override fun getTextureLocation(self: PortalEntity): ResourceLocation =
+        ResourceLocation("textures/entity/zombie/zombie.png")
 }

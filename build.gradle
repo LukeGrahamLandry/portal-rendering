@@ -89,6 +89,9 @@ repositories {
         url = 'https://thedarkcolour.github.io/KotlinForForge/'
         content { includeGroup "thedarkcolour" }
     }
+    maven {
+        url = "https://maven.lukegrahamlandry.ca"
+    }
 }
 
 dependencies {
@@ -96,6 +99,7 @@ dependencies {
     minecraft 'net.minecraftforge:forge:1.19.2-43.2.3'
 
     implementation 'thedarkcolour:kotlinforforge:3.9.1'
+    implementation fg.deobf('ca.lukegrahamlandry.lib:WrapperLib-1.19-Forge:1.1.0')
 }
 
 compileKotlin {

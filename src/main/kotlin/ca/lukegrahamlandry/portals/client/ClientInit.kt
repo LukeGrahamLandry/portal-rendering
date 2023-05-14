@@ -1,14 +1,14 @@
 package ca.lukegrahamlandry.portals.client
 
-import ca.lukegrahamlandry.portals.common.ModMain
 import ca.lukegrahamlandry.portals.common.ModRegistries
+import ca.lukegrahamlandry.portals.java.ModMain
 import net.minecraftforge.api.distmarker.Dist
 import net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers
 import net.minecraftforge.eventbus.api.SubscribeEvent
 import net.minecraftforge.fml.common.Mod
 
 
-@Mod.EventBusSubscriber(modid = ModMain.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value=[Dist.CLIENT])
+@Mod.EventBusSubscriber(modid = ModMain.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = [Dist.CLIENT])
 object ClientInit {
     @SubscribeEvent
     fun registerRenderers(event: RegisterRenderers) {

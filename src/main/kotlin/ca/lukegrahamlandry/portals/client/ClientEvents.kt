@@ -1,7 +1,7 @@
 package ca.lukegrahamlandry.portals.client
 
-import ca.lukegrahamlandry.portals.common.ModMain
 import ca.lukegrahamlandry.portals.common.game.PortalEntity
+import ca.lukegrahamlandry.portals.java.ModMain
 import com.mojang.blaze3d.pipeline.TextureTarget
 import com.mojang.blaze3d.platform.NativeImage
 import com.mojang.blaze3d.systems.RenderSystem
@@ -12,12 +12,13 @@ import net.minecraft.client.Minecraft.ON_OSX
 import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraftforge.api.distmarker.Dist
 import net.minecraftforge.event.TickEvent
+import net.minecraftforge.event.entity.player.PlayerInteractEvent
 import net.minecraftforge.eventbus.api.SubscribeEvent
 import net.minecraftforge.fml.common.Mod
 import java.util.*
 
 
-@Mod.EventBusSubscriber(modid = ModMain.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value=[Dist.CLIENT])
+@Mod.EventBusSubscriber(modid = ModMain.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = [Dist.CLIENT])
 object ClientEvents {
     var DOING_PORTAL = false
     var PORTALS = HashMap<UUID, PortalEntity>()
@@ -52,5 +53,12 @@ object ClientEvents {
         portalFrame.destroyBuffers()
 
         DOING_PORTAL = false
+    }
+
+    @SubscribeEvent
+    fun click(event: PlayerInteractEvent.RightClickBlock) {
+        val level = Minecraft.getInstance().level ?: return
+
+
     }
 }

@@ -1,27 +1,30 @@
-# Make sure this is set to "kotlinforforge"
-modLoader="kotlinforforge"
-# Make sure this is set to the appropriate version range
-loaderVersion="[3,)" # Require at least 3.x
-# License is REQUIRED after 1.16
-license='ARR'
+modLoader = "javafml"
+loaderVersion = "[41,)"
+license = 'ARR'
 
 [[mods]]
-modId="portals"
-version="${file.jarVersion}"
-displayName="Portals"
-authors="LukeGrahamLandry"
-description='''
+modId = "portals"
+version = "${file.jarVersion}"
+displayName = "Portals"
+authors = "LukeGrahamLandry"
+description = '''
 See the world through marvelous portals.
 '''
 [[dependencies.portals]]
-    modId="forge"
-    mandatory=true
-    versionRange="[41,)"
-    ordering="NONE"
-    side="BOTH"
+modId = "forge"
+mandatory = true
+versionRange = "[41,)"
+ordering = "NONE"
+side = "BOTH"
 [[dependencies.portals]]
-    modId="minecraft"
-    mandatory=true
-    versionRange="[1.19,1.20)"
-    ordering="NONE"
-    side="BOTH"
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.19,1.20)"
+ordering = "NONE"
+side = "BOTH"
+[[dependencies.portals]]
+modId = "wrapperlib"
+mandatory = true
+versionRange = "[1.1,2)"
+ordering = "NONE"
+side = "BOTH"
