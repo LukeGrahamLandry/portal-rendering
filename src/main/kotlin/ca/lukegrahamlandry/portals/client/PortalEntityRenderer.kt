@@ -1,18 +1,16 @@
 package ca.lukegrahamlandry.portals.client
 
 import ca.lukegrahamlandry.portals.client.ClientEvents.TEXTURE
+import ca.lukegrahamlandry.portals.common.ModMain
 import ca.lukegrahamlandry.portals.common.game.PortalEntity
-import com.mojang.blaze3d.platform.NativeImage
-import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
-import com.mojang.blaze3d.vertex.VertexFormat
 import com.mojang.math.Matrix3f
 import com.mojang.math.Matrix4f
-import net.minecraft.client.renderer.*
-import net.minecraft.client.renderer.RenderStateShard.ShaderStateShard
-import net.minecraft.client.renderer.RenderType.*
+import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.LevelRenderer
+import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.entity.EntityRenderer
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context
 import net.minecraft.client.renderer.texture.OverlayTexture
@@ -23,19 +21,19 @@ import net.minecraft.util.Mth
 import net.minecraft.world.entity.Entity
 
 class PortalEntityRenderer(ctx: Context): EntityRenderer<PortalEntity>(ctx) {
-    var STATE_SHARD = RenderStateShard.EmptyTextureStateShard(
-        {
-            // setup
-            TEXTURE!!.bindRead()
-            RenderSystem.bindTexture(TEXTURE!!.colorTextureId)
-    }, {
-            // cleanup
-            TEXTURE!!.unbindRead()
-    })
-
-    val COMP_STATE =  CompositeState.builder().setTextureState(STATE_SHARD).setShaderState(
-        ShaderStateShard { GameRenderer.getRendertypeEntitySolidShader() }).createCompositeState(false);
-    private val RENDER_TYPE = RenderType.create("portal", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, false, COMP_STATE)
+//    var STATE_SHARD = RenderStateShard.EmptyTextureStateShard(
+//        {
+//            // setup
+//            TEXTURE!!.downloadTexture()
+//            RenderSystem.bindTexture(TEXTURE!!.colorTextureId)
+//    }, {
+//            // cleanup
+//            TEXTURE!!.unbindRead()
+//    })
+//
+//    val COMP_STATE =  CompositeState.builder().setTextureState(STATE_SHARD).setShaderState(
+//        ShaderStateShard { GameRenderer.getRendertypeEntitySolidShader() }).createCompositeState(false);
+//    private val RENDER_TYPE = RenderType.create("portal", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, false, COMP_STATE)
 
     override fun render(
         pEntity: PortalEntity,
@@ -48,7 +46,9 @@ class PortalEntityRenderer(ctx: Context): EntityRenderer<PortalEntity>(ctx) {
         ClientEvents.PORTALS[pEntity.uuid] = pEntity
 
         if (TEXTURE != null && !ClientEvents.DOING_PORTAL) {
-            val vertexconsumer = pBuffer.getBuffer(RENDER_TYPE)
+            val rl = ResourceLocation(ModMain.MOD_ID, "tempportaltexture")
+            Minecraft.getInstance().textureManager.register(rl, TEXTURE!!)
+            val vertexconsumer = pBuffer.getBuffer(RenderType.entityCutout(rl))
             renderPainting(pPoseStack, vertexconsumer, pEntity, 100, 100)
         }
     }
