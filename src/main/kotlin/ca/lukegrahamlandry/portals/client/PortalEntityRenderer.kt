@@ -46,10 +46,16 @@ class PortalEntityRenderer(ctx: Context): EntityRenderer<PortalEntity>(ctx) {
         ClientEvents.PORTALS[pEntity.uuid] = pEntity
 
         if (TEXTURE != null && !ClientEvents.DOING_PORTAL) {
+            pPoseStack.pushPose()
             val rl = ResourceLocation(ModMain.MOD_ID, "tempportaltexture")
             Minecraft.getInstance().textureManager.register(rl, TEXTURE!!)
-            val vertexconsumer = pBuffer.getBuffer(RenderType.entityCutout(rl))
-            renderPainting(pPoseStack, vertexconsumer, pEntity, 100, 100)
+            val pixelScale = 1F / 16F;
+            pPoseStack.scale(pixelScale, pixelScale, pixelScale) 
+            val rescale = 2.0F
+            pPoseStack.scale(rescale, rescale, rescale)
+            val vertexconsumer = pBuffer.getBuffer(RenderType.entitySolid(rl))
+            renderPainting(pPoseStack, vertexconsumer, pEntity, 20, 20) // (width, height)
+            pPoseStack.popPose()
         }
     }
 
@@ -64,24 +70,15 @@ class PortalEntityRenderer(ctx: Context): EntityRenderer<PortalEntity>(ctx) {
         p_115562_: Int,
         p_115563_: Int
     ) {
+        // these are the uv things. it assumes square
+        val a = 1.0F;  // low number = bigger tiles
+        val b = 0.0F;  // high number = bigger tiles
         val `posestack$pose` = pPoseStack.last()
         val matrix4f = `posestack$pose`.pose()
         val matrix3f = `posestack$pose`.normal()
         val f = (-p_115562_).toFloat() / 2.0f
         val f1 = (-p_115563_).toFloat() / 2.0f
         val f2 = 0.5f
-        val f3 = 0.0F
-        val f4 = 100.0F
-        val f5 = 0.0F
-        val f6 = 100.0F
-        val f7 = 0.0F
-        val f8 = 100.0F
-        val f9 = 0.0F
-        val f10 = 100.0F
-        val f11 = 0.0F
-        val f12 = 100.0F
-        val f13 = 0.0F
-        val f14 = 100.0F
         val i = p_115562_ / 16
         val j = p_115563_ / 16
         val d0 = 16.0 / i.toDouble()
@@ -109,34 +106,14 @@ class PortalEntityRenderer(ctx: Context): EntityRenderer<PortalEntity>(ctx) {
                     k1 = Mth.floor(pPainting.z + ((f15 + f16) / 2.0f / 16.0f).toDouble())
                 }
                 val l1 = LevelRenderer.getLightColor(pPainting.level, BlockPos(i1, j1, k1))
-                val f19 = 0.0F
-                val f20 = 100.0F
-                val f21 = 0.0F
-                val f22 = 100.0F
+                val f19 = b
+                val f20 = a
+                val f21 = b
+                val f22 = a
                 vertex(matrix4f, matrix3f, p_115560_, f15, f18, f20, f21, -0.5f, 0, 0, -1, l1)
                 vertex(matrix4f, matrix3f, p_115560_, f16, f18, f19, f21, -0.5f, 0, 0, -1, l1)
                 vertex(matrix4f, matrix3f, p_115560_, f16, f17, f19, f22, -0.5f, 0, 0, -1, l1)
                 vertex(matrix4f, matrix3f, p_115560_, f15, f17, f20, f22, -0.5f, 0, 0, -1, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f15, f17, f4, f5, 0.5f, 0, 0, 1, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f16, f17, f3, f5, 0.5f, 0, 0, 1, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f16, f18, f3, f6, 0.5f, 0, 0, 1, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f15, f18, f4, f6, 0.5f, 0, 0, 1, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f15, f17, f7, f9, -0.5f, 0, 1, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f16, f17, f8, f9, -0.5f, 0, 1, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f16, f17, f8, f10, 0.5f, 0, 1, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f15, f17, f7, f10, 0.5f, 0, 1, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f15, f18, f7, f9, 0.5f, 0, -1, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f16, f18, f8, f9, 0.5f, 0, -1, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f16, f18, f8, f10, -0.5f, 0, -1, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f15, f18, f7, f10, -0.5f, 0, -1, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f15, f17, f12, f13, 0.5f, -1, 0, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f15, f18, f12, f14, 0.5f, -1, 0, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f15, f18, f11, f14, -0.5f, -1, 0, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f15, f17, f11, f13, -0.5f, -1, 0, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f16, f17, f12, f13, -0.5f, 1, 0, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f16, f18, f12, f14, -0.5f, 1, 0, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f16, f18, f11, f14, 0.5f, 1, 0, 0, l1)
-                vertex(matrix4f, matrix3f, p_115560_, f16, f17, f11, f13, 0.5f, 1, 0, 0, l1)
             }
         }
     }

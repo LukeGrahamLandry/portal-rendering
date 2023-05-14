@@ -29,22 +29,28 @@ object ClientEvents {
         if (DOING_PORTAL || event.phase != TickEvent.Phase.END || minecraft.player == null || minecraft.gameMode == null) return
         DOING_PORTAL = true
 
-        val portalFrame = TextureTarget(minecraft.window.width / 10, minecraft.window.height / 10, true, ON_OSX)
+        val portalFrame = TextureTarget(minecraft.window.width, minecraft.window.height, true, ON_OSX)
+
+        // without changing the variable (just using bindWrite below), the world draws on the new texture but
+        // clouds and stuff draws on the old texture, so it overlays the normal frame horribly.
+        val normal = minecraft.mainRenderTarget;
+        minecraft.mainRenderTarget = portalFrame;
 
         portalFrame.bindWrite(false)
-        RenderSystem.viewport(10, 10, minecraft.window.width / 10, minecraft.window.height / 10)
+        RenderSystem.viewport(0, 0, minecraft.window.width, minecraft.window.height)
         minecraft.gameRenderer.renderLevel(event.renderTickTime, Util.getNanos(), PoseStack())
         // minecraft.levelRenderer.doEntityOutline()
         portalFrame.unbindWrite()
+        minecraft.mainRenderTarget = normal;
         minecraft.mainRenderTarget.bindWrite(true)
 
         val nativeimage = NativeImage(portalFrame.width, portalFrame.height, false)
         RenderSystem.bindTexture(portalFrame.colorTextureId)
         nativeimage.downloadTexture(0, true)
         // portalFrame.blitToScreen(minecraft.window.width / 10, minecraft.window.height / 10, false)
-
-
         TEXTURE = DynamicTexture(nativeimage)
+        portalFrame.destroyBuffers()
+
         DOING_PORTAL = false
     }
 }
