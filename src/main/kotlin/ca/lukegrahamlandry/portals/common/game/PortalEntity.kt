@@ -68,6 +68,11 @@ class PortalEntity(et: EntityType<*>, level: Level) : Entity(et, level) {
         LOADED_PORTALS.getOrPut(this.data.id, ::HashSet).add(this)
     }
 
+    override fun onRemovedFromWorld() {
+        super.onRemovedFromWorld()
+        LOADED_PORTALS.get(this.data.id)?.remove(this)
+    }
+
     override fun getDisplayName(): Component {
         return if (this.connected == null) {
             Component.literal("No Connection")
@@ -85,15 +90,15 @@ class PortalEntity(et: EntityType<*>, level: Level) : Entity(et, level) {
 
     val connected: PortalEntity?
         get() = LOADED_PORTALS[this.data.id]?.firstOrNull {
-            it.isAddedToWorld
+            it.isAddedToWorld && it != this
         }
 
-    class Data(var id: Int)
+    data class Data(var id: Int)
 
     companion object {
         val WORLD_DATA =
             DataWrapper.global(WorldData::class.java).saved<GlobalDataWrapper<WorldData>>()
-                .synced<GlobalDataWrapper<WorldData>>()
+                .synced<GlobalDataWrapper<WorldData>>().named<GlobalDataWrapper<WorldData>>("global_portal_locations")
 
         val LOADED_PORTALS = HashMap<Int, HashSet<PortalEntity>>()
         private val DATA = SynchedEntityData.defineId(

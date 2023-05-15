@@ -1,18 +1,15 @@
 package ca.lukegrahamlandry.portals.client
 
-import ca.lukegrahamlandry.portals.client.ClientEvents.TEXTURE
 import ca.lukegrahamlandry.portals.common.game.PortalEntity
-import ca.lukegrahamlandry.portals.java.ModMain
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import com.mojang.math.Matrix3f
 import com.mojang.math.Matrix4f
-import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.LevelRenderer
 import net.minecraft.client.renderer.MultiBufferSource
-import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.entity.EntityRenderer
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -30,22 +27,19 @@ class PortalEntityRenderer(ctx: Context) : EntityRenderer<PortalEntity>(ctx) {
         pPackedLight: Int
     ) {
         super.render(pEntity, pEntityYaw, pPartialTick, pPoseStack, pBuffer, pPackedLight)
-        ClientEvents.PORTALS[pEntity.uuid] = pEntity
 
-        if (TEXTURE != null && !ClientEvents.DOING_PORTAL) {
-            pPoseStack.pushPose()
-            val rl = ResourceLocation(ModMain.MOD_ID, "tempportaltexture")
-            Minecraft.getInstance().textureManager.register(rl, TEXTURE!!)
-            val pixelScale = 1F / 16F;
-            pPoseStack.scale(pixelScale, pixelScale, pixelScale)
-            val rescale = 2.0F
-            pPoseStack.scale(rescale, rescale, rescale)
-            val vertexconsumer = pBuffer.getBuffer(RenderType.entitySolid(rl))
-            renderPainting(pPoseStack, vertexconsumer, pEntity, 20, 20) // (width, height)
-            pPoseStack.popPose()
-        }
+        // saving as a field on the entity seems awkward because it has client only stuff
+        val portal = RenderPortal.PORTALS.getOrPut(pEntity.uuid) { RenderPortal(pEntity) }
+        pPoseStack.pushPose()
+        val pixelScale = 1F / 16F;
+        pPoseStack.scale(pixelScale, pixelScale, pixelScale)
+        val rescale = 2.0F
+        pPoseStack.scale(rescale, rescale, rescale)
+        val vertexconsumer = pBuffer.getBuffer(portal.renderType)
+        renderPainting(pPoseStack, vertexconsumer, pEntity, 20, 20) // (width, height)
+        pPoseStack.popPose()
+        portal.pleaseRender()
     }
-
 
     // TODO: remove
 
@@ -123,6 +117,5 @@ class PortalEntityRenderer(ctx: Context) : EntityRenderer<PortalEntity>(ctx) {
             .normal(p_115538_, p_115545_.toFloat(), p_115546_.toFloat(), p_115547_.toFloat()).endVertex()
     }
 
-    override fun getTextureLocation(self: PortalEntity): ResourceLocation =
-        ResourceLocation("textures/entity/zombie/zombie.png")
+    override fun getTextureLocation(self: PortalEntity): ResourceLocation = MissingTextureAtlasSprite.getLocation()
 }

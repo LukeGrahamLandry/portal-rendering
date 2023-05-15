@@ -1,4 +1,4 @@
-package ca.lukegrahamlandry.portals.java;
+package ca.lukegrahamlandry.portals;
 
 import ca.lukegrahamlandry.portals.client.ClientInit;
 import ca.lukegrahamlandry.portals.common.ModRegistries;

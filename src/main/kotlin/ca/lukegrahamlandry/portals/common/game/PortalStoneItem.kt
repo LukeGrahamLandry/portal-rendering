@@ -1,7 +1,7 @@
 package ca.lukegrahamlandry.portals.common.game
 
+import ca.lukegrahamlandry.portals.ModMain
 import ca.lukegrahamlandry.portals.common.ModRegistries
-import ca.lukegrahamlandry.portals.java.ModMain
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.item.ItemEntity

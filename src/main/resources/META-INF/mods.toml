@@ -1,6 +1,6 @@
 modLoader = "javafml"
 loaderVersion = "[41,)"
-license = 'ARR'
+license = 'All Rights Reserved'
 
 [[mods]]
 modId = "portals"
@@ -10,6 +10,7 @@ authors = "LukeGrahamLandry"
 description = '''
 See the world through marvelous portals.
 '''
+
 [[dependencies.portals]]
 modId = "forge"
 mandatory = true

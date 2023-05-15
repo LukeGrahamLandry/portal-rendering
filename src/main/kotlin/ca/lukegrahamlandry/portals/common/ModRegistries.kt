@@ -1,9 +1,9 @@
 package ca.lukegrahamlandry.portals.common
 
 import ca.lukegrahamlandry.lib.registry.RegistryWrapper
+import ca.lukegrahamlandry.portals.ModMain
 import ca.lukegrahamlandry.portals.common.game.PortalEntity
 import ca.lukegrahamlandry.portals.common.game.PortalStoneItem
-import ca.lukegrahamlandry.portals.java.ModMain
 import net.minecraft.core.Registry
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.MobCategory

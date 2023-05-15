@@ -1,7 +1,7 @@
 package ca.lukegrahamlandry.portals.common
 
+import ca.lukegrahamlandry.portals.ModMain
 import ca.lukegrahamlandry.portals.common.game.PortalStoneItem
-import ca.lukegrahamlandry.portals.java.ModMain
 import net.minecraft.core.BlockPos
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.Entity
@@ -26,9 +26,7 @@ object ServerEvents {
     }
 }
 
-class Location(val pos: BlockPos, val dimension: ResourceKey<Level>) {
-    override fun toString() = this.pos.toString() + this.dimension.location().toString()
-}
+data class Location(val pos: BlockPos, val dimension: ResourceKey<Level>)
 
 val Entity.location: Location?
     get() = if (this.isAddedToWorld) {
