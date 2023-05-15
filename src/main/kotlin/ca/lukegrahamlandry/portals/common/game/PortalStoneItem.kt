@@ -1,6 +1,7 @@
 package ca.lukegrahamlandry.portals.common.game
 
 import ca.lukegrahamlandry.portals.common.ModRegistries
+import ca.lukegrahamlandry.portals.java.ModMain
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.item.ItemEntity
@@ -15,6 +16,7 @@ class PortalStoneItem : Item(Properties().tab(CreativeModeTab.TAB_TRANSPORTATION
         if (!pContext.level.isClientSide()) {
             pContext.itemInHand.shrink(1);
             val id = pContext.itemInHand.tag?.getInt("portal_id")!!
+            ModMain.LOGGER.debug("create portal {}", id)
             val portal = PortalEntity(pContext.level, id)
             portal.setPos(pContext.clickLocation)
             pContext.level.addFreshEntity(portal)

@@ -21,20 +21,6 @@ import net.minecraft.util.Mth
 import net.minecraft.world.entity.Entity
 
 class PortalEntityRenderer(ctx: Context) : EntityRenderer<PortalEntity>(ctx) {
-//    var STATE_SHARD = RenderStateShard.EmptyTextureStateShard(
-//        {
-//            // setup
-//            TEXTURE!!.downloadTexture()
-//            RenderSystem.bindTexture(TEXTURE!!.colorTextureId)
-//    }, {
-//            // cleanup
-//            TEXTURE!!.unbindRead()
-//    })
-//
-//    val COMP_STATE =  CompositeState.builder().setTextureState(STATE_SHARD).setShaderState(
-//        ShaderStateShard { GameRenderer.getRendertypeEntitySolidShader() }).createCompositeState(false);
-//    private val RENDER_TYPE = RenderType.create("portal", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, false, COMP_STATE)
-
     override fun render(
         pEntity: PortalEntity,
         pEntityYaw: Float,

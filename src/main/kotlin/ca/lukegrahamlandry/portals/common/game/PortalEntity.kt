@@ -2,6 +2,7 @@ package ca.lukegrahamlandry.portals.common.game
 
 import ca.lukegrahamlandry.lib.base.json.JsonHelper
 import ca.lukegrahamlandry.lib.data.DataWrapper
+import ca.lukegrahamlandry.lib.data.impl.GlobalDataWrapper
 import ca.lukegrahamlandry.portals.common.Location
 import ca.lukegrahamlandry.portals.common.ModRegistries
 import ca.lukegrahamlandry.portals.common.location
@@ -11,17 +12,16 @@ import net.minecraft.network.protocol.Packet
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
 import net.minecraftforge.network.NetworkHooks
 
 class PortalEntity(et: EntityType<*>, level: Level) : Entity(et, level) {
     private lateinit var data: Data
-
-    private val DATA = SynchedEntityData.defineId(
-        PortalEntity::class.java, EntityDataSerializers.STRING
-    )
 
     constructor(level: Level, portal: Int) : this(ModRegistries.PORTAL_ENTITY.get(), level) {
         require(portal != 0)
@@ -37,6 +37,9 @@ class PortalEntity(et: EntityType<*>, level: Level) : Entity(et, level) {
         if (DATA.equals(pKey)) {
             if (this.level.isClientSide()) {
                 this.data = JsonHelper.get().fromJson(this.entityData.get(DATA), Data::class.java)
+            }
+            if (WORLD_DATA.get() == null) {  // TODO: fix
+                WORLD_DATA.clear()
             }
             WORLD_DATA.get().PORTALS.getOrPut(this.data.id, ::HashSet).add(this.location!!)
         }
@@ -73,6 +76,13 @@ class PortalEntity(et: EntityType<*>, level: Level) : Entity(et, level) {
         }
     }
 
+    override fun isPickable() = true
+
+    override fun interact(pPlayer: Player, pHand: InteractionHand): InteractionResult {
+        pPlayer.displayClientMessage(this.displayName, true)
+        return super.interact(pPlayer, pHand)
+    }
+
     val connected: PortalEntity?
         get() = LOADED_PORTALS[this.data.id]?.firstOrNull {
             it.isAddedToWorld
@@ -81,8 +91,14 @@ class PortalEntity(et: EntityType<*>, level: Level) : Entity(et, level) {
     class Data(var id: Int)
 
     companion object {
-        val WORLD_DATA = DataWrapper.global(WorldData::class.java)
+        val WORLD_DATA =
+            DataWrapper.global(WorldData::class.java).saved<GlobalDataWrapper<WorldData>>()
+                .synced<GlobalDataWrapper<WorldData>>()
+
         val LOADED_PORTALS = HashMap<Int, HashSet<PortalEntity>>()
+        private val DATA = SynchedEntityData.defineId(
+            PortalEntity::class.java, EntityDataSerializers.STRING
+        )
     }
 
     class WorldData {

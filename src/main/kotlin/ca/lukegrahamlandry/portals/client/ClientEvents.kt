@@ -1,7 +1,7 @@
 package ca.lukegrahamlandry.portals.client
 
+import ca.lukegrahamlandry.portals.common.game.CameraEntity
 import ca.lukegrahamlandry.portals.common.game.PortalEntity
-import ca.lukegrahamlandry.portals.java.ModMain
 import com.mojang.blaze3d.pipeline.TextureTarget
 import com.mojang.blaze3d.platform.NativeImage
 import com.mojang.blaze3d.systems.RenderSystem
@@ -10,36 +10,43 @@ import net.minecraft.Util
 import net.minecraft.client.Minecraft
 import net.minecraft.client.Minecraft.ON_OSX
 import net.minecraft.client.renderer.texture.DynamicTexture
-import net.minecraftforge.api.distmarker.Dist
 import net.minecraftforge.event.TickEvent
-import net.minecraftforge.event.entity.player.PlayerInteractEvent
-import net.minecraftforge.eventbus.api.SubscribeEvent
-import net.minecraftforge.fml.common.Mod
 import java.util.*
 
 
-@Mod.EventBusSubscriber(modid = ModMain.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = [Dist.CLIENT])
 object ClientEvents {
     var DOING_PORTAL = false
-    var PORTALS = HashMap<UUID, PortalEntity>()
+    var PORTALS = HashMap<UUID, PortalData>()
     var TEXTURE: DynamicTexture? = null
 
-    @SubscribeEvent
-    fun onClientSetup(event: TickEvent.RenderTickEvent) {
+    fun onRenderTick(event: TickEvent.RenderTickEvent) {
         val minecraft = Minecraft.getInstance()
         if (DOING_PORTAL || event.phase != TickEvent.Phase.END || minecraft.player == null || minecraft.gameMode == null) return
         DOING_PORTAL = true
 
+        for (portal in PORTALS.values) {
+            renderPortal(portal, event.renderTickTime)
+        }
+
+        DOING_PORTAL = false
+    }
+
+    private fun renderPortal(portal: PortalEntity, renderTickTime: Float) {
+        val minecraft = Minecraft.getInstance()
         val portalFrame = TextureTarget(minecraft.window.width, minecraft.window.height, true, ON_OSX)
 
         // without changing the variable (just using bindWrite below), the world draws on the new texture but
         // clouds and stuff draws on the old texture, so it overlays the normal frame horribly.
         val normal = minecraft.mainRenderTarget;
         minecraft.mainRenderTarget = portalFrame;
+        val prevCamera = minecraft.cameraEntity;
+        val fakeCamera = CameraEntity()
+        fakeCamera.setPos(portal.x, portal.y, portal.z)
+        minecraft.level!!.addFreshEntity(fakeCamera)
 
         portalFrame.bindWrite(false)
         RenderSystem.viewport(0, 0, minecraft.window.width, minecraft.window.height)
-        minecraft.gameRenderer.renderLevel(event.renderTickTime, Util.getNanos(), PoseStack())
+        minecraft.gameRenderer.renderLevel(renderTickTime, Util.getNanos(), PoseStack())
         // minecraft.levelRenderer.doEntityOutline()
         portalFrame.unbindWrite()
         minecraft.mainRenderTarget = normal;
@@ -52,13 +59,9 @@ object ClientEvents {
         TEXTURE = DynamicTexture(nativeimage)
         portalFrame.destroyBuffers()
 
-        DOING_PORTAL = false
+        minecraft.cameraEntity = prevCamera
+        fakeCamera.discard()
     }
 
-    @SubscribeEvent
-    fun click(event: PlayerInteractEvent.RightClickBlock) {
-        val level = Minecraft.getInstance().level ?: return
-
-
-    }
+    class PortalData(val portal: PortalEntity, val texture: DynamicTexture)
 }
