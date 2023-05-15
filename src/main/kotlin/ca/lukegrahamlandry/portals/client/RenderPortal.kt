@@ -50,9 +50,13 @@ class RenderPortal(private val portal: PortalEntity, private var shouldRender: B
 
     // TODO: i feel like theres an extra round trip to the gpu which should be avoided
     private fun updateTexture(renderTickTime: Float) {
-        if (!this.shouldRender) return
-
+        if (!this.shouldRender || this.portal.connected?.camera == null) return
         val minecraft = Minecraft.getInstance()
+
+        val prevCamera = minecraft.cameraEntity
+        minecraft.cameraEntity = this.portal.connected?.camera ?: return
+        minecraft.gameRenderer.mainCamera.reset()
+
         val portalFrame = TextureTarget(minecraft.window.width, minecraft.window.height, true, Minecraft.ON_OSX)
 
         // without changing the variable (just using bindWrite below), the world draws on the new texture but
@@ -61,14 +65,6 @@ class RenderPortal(private val portal: PortalEntity, private var shouldRender: B
         minecraft.mainRenderTarget = portalFrame
 
         // TODO: try keeping the camera entity in the world the whole time
-//        val prevCamera = minecraft.cameraEntity
-//        val fakeCamera = CameraEntity()
-//        fakeCamera.setPos(this.portal.x, this.portal.y, this.portal.z)
-//        fakeCamera.xRot = 0.0F
-//        fakeCamera.yRot = 0.0F
-//        minecraft.level!!.addFreshEntity(fakeCamera)
-//        minecraft.cameraEntity = fakeCamera
-//        minecraft.gameRenderer.mainCamera.reset()
 
         portalFrame.bindWrite(false)
         RenderSystem.viewport(0, 0, minecraft.window.width, minecraft.window.height)
@@ -87,8 +83,7 @@ class RenderPortal(private val portal: PortalEntity, private var shouldRender: B
         this.hasTexture = true
         portalFrame.destroyBuffers()
 
-//        minecraft.cameraEntity = prevCamera
-//        fakeCamera.discard()
+        minecraft.cameraEntity = prevCamera
         this.shouldRender = false
     }
 

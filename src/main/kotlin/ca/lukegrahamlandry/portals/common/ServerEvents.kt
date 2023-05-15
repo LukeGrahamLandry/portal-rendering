@@ -11,7 +11,7 @@ import net.minecraft.world.level.Level
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent
 
 object ServerEvents {
-    var REMOVING = false
+    private var REMOVING = false
 
     @JvmStatic
     fun onEnderPearlDie(event: EntityLeaveLevelEvent) {

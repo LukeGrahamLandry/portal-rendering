@@ -19,6 +19,8 @@ class PortalStoneItem : Item(Properties().tab(CreativeModeTab.TAB_TRANSPORTATION
             ModMain.LOGGER.debug("create portal {}", id)
             val portal = PortalEntity(pContext.level, id)
             portal.setPos(pContext.clickLocation)
+            portal.xRot = pContext.player!!.xRot
+            portal.yRot = pContext.player!!.yRot
             pContext.level.addFreshEntity(portal)
         }
         return InteractionResult.CONSUME

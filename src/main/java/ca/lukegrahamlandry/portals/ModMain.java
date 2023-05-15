@@ -1,5 +1,6 @@
 package ca.lukegrahamlandry.portals;
 
+import ca.lukegrahamlandry.lib.network.NetworkWrapper;
 import ca.lukegrahamlandry.portals.client.ClientInit;
 import ca.lukegrahamlandry.portals.common.ModRegistries;
 import ca.lukegrahamlandry.portals.common.ServerEvents;
@@ -20,5 +21,6 @@ public class ModMain {
 
         MinecraftForge.EVENT_BUS.addListener(ServerEvents::onEnderPearlDie);
         DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> ClientInit::registerEvents);
+        NetworkWrapper.handshake(ModMain.MOD_ID, "1");
     }
 }

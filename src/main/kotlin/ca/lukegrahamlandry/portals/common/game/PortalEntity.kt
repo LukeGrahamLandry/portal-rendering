@@ -3,15 +3,15 @@ package ca.lukegrahamlandry.portals.common.game
 import ca.lukegrahamlandry.lib.base.json.JsonHelper
 import ca.lukegrahamlandry.lib.data.DataWrapper
 import ca.lukegrahamlandry.lib.data.impl.GlobalDataWrapper
+import ca.lukegrahamlandry.portals.ModMain
 import ca.lukegrahamlandry.portals.common.Location
 import ca.lukegrahamlandry.portals.common.ModRegistries
+import ca.lukegrahamlandry.portals.common.UpdatePortalMsg
 import ca.lukegrahamlandry.portals.common.location
+import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
-import net.minecraft.network.syncher.EntityDataAccessor
-import net.minecraft.network.syncher.EntityDataSerializers
-import net.minecraft.network.syncher.SynchedEntityData
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
@@ -21,34 +21,15 @@ import net.minecraft.world.level.Level
 import net.minecraftforge.network.NetworkHooks
 
 class PortalEntity(et: EntityType<*>, level: Level) : Entity(et, level) {
-    private lateinit var data: Data
+    var data: Data = Data()
+    private var cameraNetworkId = -1
 
     constructor(level: Level, portal: Int) : this(ModRegistries.PORTAL_ENTITY.get(), level) {
         require(portal != 0)
         this.data = Data(portal)
     }
 
-    override fun defineSynchedData() {
-        this.entityData.define(DATA, "{}")
-    }
-
-    override fun onSyncedDataUpdated(pKey: EntityDataAccessor<*>) {
-        super.onSyncedDataUpdated(pKey)
-        if (DATA.equals(pKey)) {
-            if (this.level.isClientSide()) {
-                this.data = JsonHelper.get().fromJson(this.entityData.get(DATA), Data::class.java)
-            }
-            if (WORLD_DATA.get() == null) {  // TODO: fix
-                WORLD_DATA.clear()
-            }
-            WORLD_DATA.get().PORTALS.getOrPut(this.data.id, ::HashSet).add(this.location!!)
-        }
-    }
-
-    fun syncData() {
-        require(!this.level.isClientSide())
-        this.entityData.set(DATA, JsonHelper.get().toJson(this.data))
-    }
+    override fun defineSynchedData() {}
 
     override fun readAdditionalSaveData(tag: CompoundTag) {
         this.data = JsonHelper.get().fromJson(tag.getString("portaldata"), Data::class.java)
@@ -64,13 +45,40 @@ class PortalEntity(et: EntityType<*>, level: Level) : Entity(et, level) {
 
     override fun onAddedToWorld() {
         super.onAddedToWorld()
-        this.syncData()
+        if (!this.level.isClientSide()) {
+            this.update()
+            this.connected?.update()
+        }
+    }
+
+    private fun update() {
+        require(!this.level.isClientSide() && this.isAddedToWorld && this.data.id != 0)
+
+        if (WORLD_DATA.get() == null) WORLD_DATA.clear()  // TODO: fix
+        WORLD_DATA.get().PORTALS.getOrPut(this.data.id, ::HashSet).add(this.location!!)
         LOADED_PORTALS.getOrPut(this.data.id, ::HashSet).add(this)
+
+        val camera = this.camera ?: CameraEntity(this.level)
+        camera.setPos(this.x, this.y, this.z)
+        camera.xRot = this.xRot
+        camera.yRot = this.yRot
+        if (!camera.isAddedToWorld) level.addFreshEntity(camera)
+        this.cameraNetworkId = camera.id
+
+        UpdatePortalMsg(this.id, this.data, camera.id).sendToAllClients()
+    }
+
+    fun handleMsg(msg: UpdatePortalMsg) {
+        require(this.level.isClientSide())
+        this.data = msg.data
     }
 
     override fun onRemovedFromWorld() {
         super.onRemovedFromWorld()
-        LOADED_PORTALS.get(this.data.id)?.remove(this)
+        LOADED_PORTALS[this.data.id]?.remove(this)
+        if (!this.level.isClientSide()) {
+            this.camera?.discard()
+        }
     }
 
     override fun getDisplayName(): Component {
@@ -85,6 +93,33 @@ class PortalEntity(et: EntityType<*>, level: Level) : Entity(et, level) {
 
     override fun interact(pPlayer: Player, pHand: InteractionHand): InteractionResult {
         pPlayer.displayClientMessage(this.displayName, true)
+        if (this.connected != null) {
+            this.level.addAlwaysVisibleParticle(
+                ParticleTypes.HEART,
+                true,
+                this.connected!!.getRandomX(1.0),
+                this.connected!!.y,
+                this.connected!!.getRandomZ(1.0),
+                0.0,
+                0.0,
+                0.0
+            )
+
+            if (this.connected!!.camera != null) {
+                this.level.addAlwaysVisibleParticle(
+                    ParticleTypes.HAPPY_VILLAGER,
+                    true,
+                    this.connected?.camera!!.getRandomX(1.0),
+                    this.connected?.camera!!.y,
+                    this.connected?.camera!!.getRandomZ(1.0),
+                    0.0,
+                    0.0,
+                    0.0
+                )
+            } else {
+                ModMain.LOGGER.debug("{}'s connection {} has no camera", id, this.connected!!.id)
+            }
+        }
         return super.interact(pPlayer, pHand)
     }
 
@@ -93,7 +128,17 @@ class PortalEntity(et: EntityType<*>, level: Level) : Entity(et, level) {
             it.isAddedToWorld && it != this
         }
 
-    data class Data(var id: Int)
+    val camera: CameraEntity?
+        get() {
+            val e = level.getEntity(cameraNetworkId)
+            return if (e is CameraEntity && e.isAddedToWorld) {
+                e
+            } else {
+                null
+            }
+        }
+
+    data class Data(var id: Int = 0, var extra: Boolean = true)
 
     companion object {
         val WORLD_DATA =
@@ -101,9 +146,6 @@ class PortalEntity(et: EntityType<*>, level: Level) : Entity(et, level) {
                 .synced<GlobalDataWrapper<WorldData>>().named<GlobalDataWrapper<WorldData>>("global_portal_locations")
 
         val LOADED_PORTALS = HashMap<Int, HashSet<PortalEntity>>()
-        private val DATA = SynchedEntityData.defineId(
-            PortalEntity::class.java, EntityDataSerializers.STRING
-        )
     }
 
     class WorldData {
