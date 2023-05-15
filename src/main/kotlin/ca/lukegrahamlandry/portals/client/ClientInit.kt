@@ -10,6 +10,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext
 object ClientInit {
     private fun registerRenderers(event: RegisterRenderers) {
         event.registerEntityRenderer(ModRegistries.PORTAL_ENTITY.get(), ::PortalEntityRenderer)
+        event.registerEntityRenderer(ModRegistries.CAMERA_ENTITY.get(), ::CameraEntityRenderer)
     }
 
     @JvmStatic

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import com.mojang.math.Matrix3f
 import com.mojang.math.Matrix4f
+import com.mojang.math.Vector3f
 import net.minecraft.client.renderer.LevelRenderer
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.entity.EntityRenderer
@@ -35,10 +36,11 @@ class PortalEntityRenderer(ctx: Context) : EntityRenderer<PortalEntity>(ctx) {
         pPoseStack.scale(pixelScale, pixelScale, pixelScale)
         val rescale = 2.0F
         pPoseStack.scale(rescale, rescale, rescale)
+        pPoseStack.mulPose(Vector3f.YN.rotationDegrees(pEntity.yRot))
         val vertexconsumer = pBuffer.getBuffer(portal.renderType)
         renderPainting(pPoseStack, vertexconsumer, pEntity, 20, 20) // (width, height)
         pPoseStack.popPose()
-        portal.pleaseRender()
+        portal.wasRendered()
     }
 
     // TODO: remove

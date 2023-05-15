@@ -3,20 +3,15 @@ package ca.lukegrahamlandry.portals.common.game
 import ca.lukegrahamlandry.lib.base.json.JsonHelper
 import ca.lukegrahamlandry.lib.data.DataWrapper
 import ca.lukegrahamlandry.lib.data.impl.GlobalDataWrapper
-import ca.lukegrahamlandry.portals.ModMain
 import ca.lukegrahamlandry.portals.common.Location
 import ca.lukegrahamlandry.portals.common.ModRegistries
 import ca.lukegrahamlandry.portals.common.UpdatePortalMsg
 import ca.lukegrahamlandry.portals.common.location
-import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
-import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
-import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
 import net.minecraftforge.network.NetworkHooks
 
@@ -76,9 +71,8 @@ class PortalEntity(et: EntityType<*>, level: Level) : Entity(et, level) {
     override fun onRemovedFromWorld() {
         super.onRemovedFromWorld()
         LOADED_PORTALS[this.data.id]?.remove(this)
-        if (!this.level.isClientSide()) {
-            this.camera?.discard()
-        }
+        this.camera?.discardOnNextTick()
+        this.cameraNetworkId = -1
     }
 
     override fun getDisplayName(): Component {
@@ -89,40 +83,6 @@ class PortalEntity(et: EntityType<*>, level: Level) : Entity(et, level) {
         }
     }
 
-    override fun isPickable() = true
-
-    override fun interact(pPlayer: Player, pHand: InteractionHand): InteractionResult {
-        pPlayer.displayClientMessage(this.displayName, true)
-        if (this.connected != null) {
-            this.level.addAlwaysVisibleParticle(
-                ParticleTypes.HEART,
-                true,
-                this.connected!!.getRandomX(1.0),
-                this.connected!!.y,
-                this.connected!!.getRandomZ(1.0),
-                0.0,
-                0.0,
-                0.0
-            )
-
-            if (this.connected!!.camera != null) {
-                this.level.addAlwaysVisibleParticle(
-                    ParticleTypes.HAPPY_VILLAGER,
-                    true,
-                    this.connected?.camera!!.getRandomX(1.0),
-                    this.connected?.camera!!.y,
-                    this.connected?.camera!!.getRandomZ(1.0),
-                    0.0,
-                    0.0,
-                    0.0
-                )
-            } else {
-                ModMain.LOGGER.debug("{}'s connection {} has no camera", id, this.connected!!.id)
-            }
-        }
-        return super.interact(pPlayer, pHand)
-    }
-
     val connected: PortalEntity?
         get() = LOADED_PORTALS[this.data.id]?.firstOrNull {
             it.isAddedToWorld && it != this
@@ -131,11 +91,7 @@ class PortalEntity(et: EntityType<*>, level: Level) : Entity(et, level) {
     val camera: CameraEntity?
         get() {
             val e = level.getEntity(cameraNetworkId)
-            return if (e is CameraEntity && e.isAddedToWorld) {
-                e
-            } else {
-                null
-            }
+            return if (e is CameraEntity && e.isValid()) e else null
         }
 
     data class Data(var id: Int = 0, var extra: Boolean = true)

@@ -2,6 +2,7 @@ package ca.lukegrahamlandry.portals.client
 
 import ca.lukegrahamlandry.portals.ModMain
 import ca.lukegrahamlandry.portals.common.game.PortalEntity
+import ca.lukegrahamlandry.portals.mixins.GameRendererMixin
 import com.mojang.blaze3d.pipeline.TextureTarget
 import com.mojang.blaze3d.platform.NativeImage
 import com.mojang.blaze3d.systems.RenderSystem
@@ -27,14 +28,15 @@ class RenderPortal(private val portal: PortalEntity, private var shouldRender: B
         private var DOING_PORTAL = false
         var PORTALS = ConcurrentHashMap<UUID, RenderPortal>()
 
-        fun updateAllPortals(renderTickTime: Float) {
+        @JvmStatic
+        fun updateAllPortals() {
             val minecraft = Minecraft.getInstance()
             // Closing world crashed without the extra gameMode check
             if (DOING_PORTAL || minecraft.player == null || minecraft.gameMode == null) return
             DOING_PORTAL = true
 
             for (portal in PORTALS.values) {
-                portal.updateTexture(renderTickTime)
+                portal.updateTexture(minecraft.partialTick)
             }
 
             DOING_PORTAL = false
@@ -49,6 +51,8 @@ class RenderPortal(private val portal: PortalEntity, private var shouldRender: B
         }
 
     // TODO: i feel like theres an extra round trip to the gpu which should be avoided
+    // Updates this portal's texture by rendering through its connected portal's camera.
+    // Does nothing if there is no connected portal OR this portal was not in view last frame.
     private fun updateTexture(renderTickTime: Float) {
         if (!this.shouldRender || this.portal.connected?.camera == null) return
         val minecraft = Minecraft.getInstance()
@@ -68,6 +72,8 @@ class RenderPortal(private val portal: PortalEntity, private var shouldRender: B
 
         portalFrame.bindWrite(false)
         RenderSystem.viewport(0, 0, minecraft.window.width, minecraft.window.height)
+        val tempRenderHand = (minecraft.gameRenderer as GameRendererMixin).renderHand
+        minecraft.gameRenderer.setRenderHand(false)
         minecraft.gameRenderer.renderLevel(renderTickTime, Util.getNanos(), PoseStack())
         portalFrame.unbindWrite()
         minecraft.mainRenderTarget = normal
@@ -84,10 +90,12 @@ class RenderPortal(private val portal: PortalEntity, private var shouldRender: B
         portalFrame.destroyBuffers()
 
         minecraft.cameraEntity = prevCamera
+        minecraft.gameRenderer.setRenderHand(tempRenderHand)
+        minecraft.gameRenderer.mainCamera.reset()
         this.shouldRender = false
     }
 
-    fun pleaseRender() {
+    fun wasRendered() {
         this.shouldRender = true
     }
 }
